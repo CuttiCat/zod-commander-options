@@ -1,0 +1,4 @@
+# Quick feedback on staged files. Biome reads their contents from disk, so a
+# partially staged file is checked whole, unstaged parts included. pre-push
+# is the exact check.
+biome check --staged --no-errors-on-unmatched

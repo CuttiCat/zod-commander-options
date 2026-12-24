@@ -1,0 +1,6 @@
+permissions:
+  tsdown:
+    skills: false
+# Our own packages come from our own CI; the one-day delay guards against third parties.
+minimumReleaseAgeExclude:
+  - "@cutticat/*"

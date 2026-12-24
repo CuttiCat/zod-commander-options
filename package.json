@@ -1,0 +1,71 @@
+{
+  "name": "@cutticat/zod-commander-options",
+  "publishConfig": {
+    "access": "public"
+  },
+  "version": "1.0.0",
+  "description": "Commander options from a Zod schema: flags, help, defaults and validation, nested objects included",
+  "author": "Maksim Victorovich Fomin",
+  "repository": {
+    "type": "git",
+    "url": "https://gitflic.ru/project/cutticat-npm/zod-commander-options"
+  },
+  "homepage": "https://cutticat.com",
+  "keywords": [
+    "zod",
+    "commander",
+    "cli",
+    "options",
+    "schema",
+    "cutticat"
+  ],
+  "type": "module",
+  "imports": {
+    "#/*": "./lib/*"
+  },
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=24.14.0"
+  },
+  "scripts": {
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "lint:fix:unsafe": "biome check --write --unsafe .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "build": "tsc -p ./tsconfig.build.json && tsdown",
+    "test": "tsc && node --test \"./tests/**/*.test.ts\"",
+    "test:watch": "node --test --watch \"./tests/**/*.test.ts\"",
+    "test:coverage": "node --test --experimental-test-coverage \"./tests/**/*.test.ts\"",
+    "prepack": "md-url-map pack",
+    "postpack": "md-url-map restore",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "@cutticat/objects": "^4.3.0",
+    "@cutticat/text": "^2.2.1",
+    "@cutticat/types": "^2.3.0",
+    "@cutticat/zod-extras": "^3.1.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.7",
+    "@cutticat/md-url-map": "^2.1.0",
+    "@types/node": "^24.19.2",
+    "commander": "^15.1.0",
+    "husky": "^9.1.7",
+    "tsdown": "0.23.7",
+    "typescript": "^7.0.2",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "commander": ">=14.0.0 <16.0.0",
+    "zod": "^4.1.0"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "license": "MIT"
+}

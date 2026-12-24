@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    // Output: tsc only type-checks, tsdown emits dist/ and reads the options below
+    "noEmit": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+
+    // Environment: TypeScript 7 defaults to strict and checked side-effect imports.
+    // lib matches the engines.node floor (Node.js 24), so APIs it lacks do not compile;
+    // move it together with the floor.
+    "module": "nodenext",
+    "target": "es2025",
+    "lib": ["es2025", "esnext.array", "esnext.disposable", "esnext.error"],
+    "types": ["node"],
+
+    // Stricter Typechecking Options
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+
+    // Style Options
+    "noImplicitReturns": true,
+    "noImplicitOverride": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+
+    // Native Node.js type stripping: tests run .ts sources without a loader
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+
+    // Modules
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true
+  },
+
+  "include": ["./lib/**/*", "./tests/**/*"]
+}

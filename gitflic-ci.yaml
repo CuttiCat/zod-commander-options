@@ -1,0 +1,120 @@
+# Matches the engines.node floor in package.json.
+image: node:24.14
+
+# Release: tag = package.json version without "v" (1.2.3), pipeline started on
+# the tag via UI or API. GitFlic does not create tag pipelines on git push.
+
+variables:
+  NODE_OPTIONS: "--dns-result-order=ipv4first"
+  NPM_MIRROR: "https://registry.npmmirror.com"
+  # Directory of the published package; workspace repos point it at packages/<name>.
+  PACKAGE_DIR: "."
+
+stages:
+  - lint
+  - verify
+  - publish
+
+# GitFlic caches only paths inside the job workdir and cannot hash the
+# lockfile into the key. The store is pruned after install, so it does not grow.
+# Bump the key if the cache goes bad.
+cache:
+  key:
+    - pnpm-store-v12
+  paths:
+    - .pnpm-store
+
+before_script:
+  # GitFlic cache drops the +x bit. pnpm marks executables in the store with
+  # an -exec suffix; node_modules hardlinks them, so fixing the store fixes
+  # every binary (biome, ...).
+  - |
+    if [ -d .pnpm-store ]; then
+      find .pnpm-store -type f -name '*-exec' -exec chmod a+x {} +
+    fi
+  # pnpm version comes from packageManager. npmjs from GitFlic runners is
+  # flaky; npmmirror is the fallback (lockfile integrity still applies).
+  # Corepack is gone from Node.js 25+, so pnpm comes from npm.
+  - |
+    PNPM_VERSION=$(node -p 'require("./package.json").packageManager.split("@")[1].split("+")[0]')
+    npm install -g "pnpm@$PNPM_VERSION" --fetch-retries=5 \
+      || npm install -g "pnpm@$PNPM_VERSION" --fetch-retries=5 --registry "$NPM_MIRROR"
+    pnpm --version
+  - pnpm config set store-dir "$CI_PROJECT_DIR/.pnpm-store"
+  - |
+    pnpm install --frozen-lockfile \
+      || { rm -rf .pnpm-store node_modules && pnpm install --frozen-lockfile; } \
+      || pnpm install --frozen-lockfile --registry "$NPM_MIRROR"
+  # Keep only what this lockfile needs, so the cached store does not grow.
+  - pnpm store prune
+
+# Separate jobs so the pipeline view shows what failed. The team has a single
+# runner and jobs run one by one, so the fast lint goes first and stops the
+# pipeline early.
+lint:
+  stage: lint
+  script:
+    - pnpm run lint
+
+test:
+  stage: verify
+  needs: [lint]
+  script:
+    - pnpm run test
+
+build:
+  stage: verify
+  needs: [lint]
+  script:
+    - pnpm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 day
+
+publish:
+  stage: publish
+  needs: [lint, test, build]
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - |
+      set -eu
+      cd "$PACKAGE_DIR"
+      NAME=$(node -p 'require("./package.json").name')
+      VERSION=$(node -p 'require("./package.json").version')
+
+      if [ "$CI_COMMIT_TAG" != "$VERSION" ]; then
+        echo "Tag $CI_COMMIT_TAG does not match $NAME version $VERSION" >&2
+        exit 1
+      fi
+      # The team runner mounts the npm token into every job; rotate it with
+      # bin/npm-token-rotate in the workspace. A project-level NPM_TOKEN
+      # variable is the fallback for other runners.
+      NPM_TOKEN_FILE=/run/cutticat-secrets/npm-token
+      if [ -r "$NPM_TOKEN_FILE" ]; then
+        NPM_TOKEN=$(cat "$NPM_TOKEN_FILE")
+      fi
+      if [ -z "${NPM_TOKEN:-}" ]; then
+        echo "No npm token: $NPM_TOKEN_FILE is missing and NPM_TOKEN is not set" >&2
+        exit 1
+      fi
+
+      # A rerun after a successful publish should stay green. npm needs a few
+      # minutes to process a new version, so a rerun right away still fails.
+      if npm view "$NAME@$VERSION" version --registry https://registry.npmjs.org/ >/dev/null 2>&1; then
+        echo "$NAME@$VERSION is already on npm, skipping"
+        exit 0
+      fi
+
+      # Prereleases (1.2.0-beta.1) must not take over "latest".
+      case "$VERSION" in
+        *-*) DIST_TAG=next ;;
+        *) DIST_TAG=latest ;;
+      esac
+
+      # Token goes to ~/.npmrc: the repo .npmrc stays untouched.
+      npm config set "//registry.npmjs.org/:_authToken" "$NPM_TOKEN" --location=user
+
+      # --no-git-checks: a tag pipeline runs on a detached HEAD.
+      pnpm publish --tag "$DIST_TAG" --no-git-checks --registry https://registry.npmjs.org/

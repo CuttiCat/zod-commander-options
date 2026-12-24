@@ -1,0 +1,30 @@
+# Checks exactly what goes to the remote: each pushed commit is checked out
+# into a separate worktree, so uncommitted files neither hide nor cause
+# failures. Runs the checks of gitflic-ci.yaml except publishing: keep the
+# list below in sync with it.
+
+# Git passes `<local ref> <local sha> <remote ref> <remote sha>` lines on stdin.
+while read -r ref sha _ _; do
+  # Tags point at commits already checked; all zeros means a branch deletion.
+  case "$ref" in refs/heads/*) ;; *) continue ;; esac
+  case "$sha" in *[!0]*) ;; *) continue ;; esac
+
+  # Git GUIs and non-interactive shells may put another Node.js first in PATH,
+  # and its errors look like broken code. The version makes that visible.
+  echo "pre-push: checking $(git log -1 --format='%h %s' "$sha")"
+  echo "pre-push: node $(node --version) at $(command -v node)"
+  dir=$(mktemp -d "${TMPDIR:-/tmp}/pre-push.XXXXXX")
+  trap 'git worktree remove --force "$dir"' EXIT
+  git worktree add --detach --quiet "$dir" "$sha"
+  (
+    cd "$dir"
+    # HUSKY=0: the worktree shares git config with the main clone, and the
+    # hooks are already installed.
+    HUSKY=0 pnpm install --frozen-lockfile --prefer-offline --reporter=silent
+    pnpm run lint
+    pnpm run test
+    pnpm run build
+  ) </dev/null # otherwise the commands eat the remaining stdin lines
+  git worktree remove --force "$dir"
+  trap - EXIT
+done
