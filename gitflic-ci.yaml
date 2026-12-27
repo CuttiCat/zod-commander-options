@@ -15,6 +15,17 @@ stages:
   - verify
   - publish
 
+# Read-only copy on GitHub: https://gitflic.ru/project/cutticat-infra/github-mirror
+include:
+  - project:
+      project_path: "cutticat-infra/github-mirror"
+      ref: main
+      file:
+        - "templates/github-mirror.yaml"
+    inputs:
+      owner: CuttiCat
+      stage: lint
+
 # GitFlic caches only paths inside the job workdir and cannot hash the
 # lockfile into the key. The store is pruned after install, so it does not grow.
 # Bump the key if the cache goes bad.
