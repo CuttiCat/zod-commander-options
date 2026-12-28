@@ -74,7 +74,8 @@ Texts convert by `decodeText` and `encodeText` of `@cutticat/zod-extras`, the sa
 - **tsconfig.build.json** — extends tsconfig, `lib/` only, with
   `isolatedDeclarations` for the production build
 - **tsdown.config.ts** — entry `lib/index.ts`, output `dist/`, ESM + `.d.ts`, Node.js only
-- **biome.json** — lint and format (Markdown formatter off)
+- **biome.json** — lint, format and import order (Markdown formatter off); the rules it
+  enforces are listed in [STYLE_GUIDE.md](STYLE_GUIDE.md#checked-by-tools)
 - **pnpm-workspace.yaml** — pnpm settings: permissions for dependencies
   (`allowBuilds`, agent skills); tsdown skills are denied; `@cutticat/*` skips the
   one-day `minimumReleaseAge` delay, since our own CI publishes it

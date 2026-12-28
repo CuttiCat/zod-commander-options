@@ -104,8 +104,9 @@ pnpm run test:coverage
 
 ## Linting and formatting
 
-Uses [Biome](https://biomejs.dev/) for style checks and formatting. Biome's Markdown formatter is
-off: markdownlint (`.markdownlint.json`) owns Markdown.
+Uses [Biome](https://biomejs.dev/) for style checks, formatting and import order. The style rules it
+enforces are listed in [STYLE_GUIDE.md](./STYLE_GUIDE.md#checked-by-tools). Biome's Markdown
+formatter is off: markdownlint (`.markdownlint.json`) owns Markdown.
 
 ### `lint`
 
@@ -122,7 +123,7 @@ pnpm run lint
 pnpm run lint:fix
 ```
 
-**Description**: Automatically fixes safe issues  
+**Description**: Automatically fixes safe issues and sorts imports  
 **Command**: `biome check --write .`
 
 ### `lint:fix:unsafe`

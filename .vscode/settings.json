@@ -5,6 +5,7 @@
     "source.fixAll": "explicit",
     "source.fixAll.sort-json": "never",
     "source.organizeImports": "never",
+    "source.organizeImports.biome": "explicit",
     "source.sortImports": "never"
   },
   "editor.defaultFormatter": "biomejs.biome",

@@ -109,19 +109,19 @@ for this repository.
 Follow [STYLE_GUIDE.md](./STYLE_GUIDE.md). Highlights:
 
 - English only in human-readable text
-- Biome for formatting and linting (`pnpm run lint`)
+- Biome for formatting, linting and import order (`pnpm run lint:fix`)
 - `type` over `interface` (except declaration merging)
 - Prefer `undefined` over `null`
 - Use utilities from `@cutticat/types` (`DeepReadonly`, `FullyUndefinable`, etc.) when the package
   already depends on it
 
-When unsure, match the surrounding code in the package.
+Where the guide is silent, match the surrounding code in the package.
 
 ## Tests
 
 Not every package has tests yet. When tests exist:
 
-- Use Node.js built-in `node:test` and `node:assert`, or compile-time checks — see
+- Use Node.js built-in `node:test` and `node:assert/strict`, or compile-time checks — see
   [STYLE_GUIDE.md](./STYLE_GUIDE.md#tests) and [STRUCTURE.md](./STRUCTURE.md)
 - Place files under `tests/` as `*.test.ts`
 - Write test descriptions in English

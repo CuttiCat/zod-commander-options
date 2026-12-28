@@ -1,4 +1,4 @@
-import assert from "node:assert"
+import assert from "node:assert/strict"
 import { test } from "node:test"
 import { z } from "zod"
 import { DurationMsSchema, IsoDateTimeSchema } from "@cutticat/zod-extras"
